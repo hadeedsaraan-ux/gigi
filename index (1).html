@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Pager</title>
+<meta name="description" content="Claim a number. Send tiny messages and emojis. No accounts, ever.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#4a3b63; --pink:#ff9ec4; --lilac:#c4b5ff; --mint:#9aeed7; --butter:#ffe69a; --cream:#fff8f0; --white:#fff;
+  --shadow:5px 5px 0 var(--ink);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:'Fredoka',system-ui,sans-serif; color:var(--ink);
+  background:radial-gradient(circle at 15% 10%,#ffe0ee 0,transparent 40%),
+             radial-gradient(circle at 85% 20%,#e3dcff 0,transparent 40%),
+             radial-gradient(circle at 50% 100%,#d6fff1 0,transparent 45%), var(--cream);
+  min-height:100vh; overflow-x:hidden;
+}
+#floaters{position:fixed;inset:0;pointer-events:none;z-index:0}
+#floaters span{position:absolute;opacity:.55;animation:float linear infinite}
+@keyframes float{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(360deg)}}
+main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:28px 16px 60px}
+header{text-align:center;margin-bottom:22px}
+.mascot{font-size:64px;display:inline-block;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+h1{margin:4px 0 2px;font-size:40px;letter-spacing:-.5px}
+h1 em{font-style:normal;background:var(--butter);padding:0 10px;border-radius:14px;border:3px solid var(--ink);display:inline-block;transform:rotate(-2deg)}
+.tag{margin:6px 0 0;font-size:18px;opacity:.8}
+.card{background:var(--white);border:3px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);padding:22px;margin-bottom:22px}
+.card h2{margin:0 0 12px;font-size:22px}
+.hidden{display:none!important}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+input[type=text],input[type=tel]{
+  width:100%;font:inherit;font-size:20px;color:var(--ink);padding:12px 16px;border:3px solid var(--ink);border-radius:18px;background:var(--cream);outline:none;
+}
+input:focus{background:#fff;box-shadow:0 0 0 4px var(--lilac)}
+.row{display:flex;gap:10px;align-items:stretch}
+.row>*{min-width:0}
+button{
+  font:inherit;font-weight:600;font-size:18px;color:var(--ink);cursor:pointer;
+  background:var(--pink);border:3px solid var(--ink);border-radius:18px;padding:11px 20px;box-shadow:3px 3px 0 var(--ink);
+  transition:transform .08s, box-shadow .08s;
+}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.mint{background:var(--mint)} button.lilac{background:var(--lilac)} button.ghost{background:#fff}
+button.small{font-size:14px;padding:6px 12px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
+.hint{font-size:14px;opacity:.75;margin:10px 0 0}
+.status{min-height:22px;font-size:15px;font-weight:500;margin-top:8px}
+.status.ok{color:#1d8f6e}.status.bad{color:#d6336c}
+.me{text-align:center;background:linear-gradient(135deg,var(--lilac),var(--pink));}
+.me .label{font-size:15px;font-weight:600;opacity:.85}
+.me .num{font-size:60px;font-weight:700;letter-spacing:4px;line-height:1.1;text-shadow:3px 3px 0 #fff}
+.me .actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.emojis{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.emojis button{font-size:24px;padding:4px 8px;border-radius:14px;background:var(--cream);box-shadow:2px 2px 0 var(--ink)}
+.counter{font-size:13px;text-align:right;opacity:.7;margin-top:4px}
+#inbox{display:flex;flex-direction:column;gap:12px}
+.msg{background:var(--cream);border:3px solid var(--ink);border-radius:20px 20px 20px 6px;padding:12px 14px;position:relative}
+.msg.fresh{animation:pop .6s ease; background:var(--butter)}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.msg .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:4px}
+.msg .meta .from{background:var(--mint);border:2px solid var(--ink);border-radius:10px;padding:1px 8px}
+.msg .body{font-size:20px;word-break:break-word}
+.msg .body.big{font-size:42px;line-height:1.2}
+.empty{text-align:center;padding:18px 0;opacity:.8}
+.empty .e{font-size:44px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:500;z-index:10;transition:transform .35s cubic-bezier(.3,1.6,.5,1);max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.demo{background:var(--butter);border:3px dashed var(--ink);border-radius:16px;padding:8px 12px;font-size:13px;text-align:center;margin-bottom:18px}
+footer{text-align:center;font-size:14px;opacity:.7}
+@media(max-width:480px){.me .num{font-size:46px}h1{font-size:32px}.row.stack{flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="floaters"></div>
+<main>
+  <header>
+    <div class="mascot">💌</div>
+    <h1>Tiny <em>Pager</em></h1>
+    <p class="tag">Claim a number. Send tiny love notes. No accounts, ever ✨</p>
+  </header>
+
+  <div id="demoBanner" class="demo hidden">🧪 Demo mode: messages only work inside this browser. Add Supabase keys to go live (see README).</div>
+
+  <!-- CLAIM VIEW -->
+  <section id="claimView" class="card">
+    <h2>Pick your number 🎀</h2>
+    <label for="claimInput">Choose 3 to 6 digits</label>
+    <div class="row stack">
+      <input id="claimInput" type="tel" inputmode="numeric" maxlength="6" placeholder="e.g. 4242" autocomplete="off">
+      <button id="claimBtn" class="mint">Claim it!</button>
+    </div>
+    <div id="claimStatus" class="status"></div>
+    <p class="hint">One number per browser. It lives in this browser's local storage, so don't clear your site data or you'll lose it 🥺</p>
+  </section>
+
+  <!-- HOME VIEW -->
+  <section id="homeView" class="hidden">
+    <div class="card me">
+      <div class="label">your number is</div>
+      <div class="num" id="myNum">----</div>
+      <div class="actions">
+        <button id="copyBtn" class="small ghost">📋 Copy</button>
+        <button id="releaseBtn" class="small ghost">👋 Release number</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Send a tiny note 💫</h2>
+      <label for="toInput">To number</label>
+      <input id="toInput" type="tel" inputmode="numeric" maxlength="6" placeholder="their number" autocomplete="off">
+      <label for="bodyInput" style="margin-top:14px">Message or emojis</label>
+      <input id="bodyInput" type="text" maxlength="140" placeholder="hi! 🌸" autocomplete="off">
+      <div class="counter"><span id="count">0</span>/140</div>
+      <div class="emojis" id="emojis"></div>
+      <button id="sendBtn" style="width:100%">Send 🚀</button>
+      <div id="sendStatus" class="status"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0">Your inbox 📬</h2>
+        <button id="refreshBtn" class="small ghost">↻ Refresh</button>
+      </div>
+      <div id="inbox"></div>
+    </div>
+  </section>
+
+  <footer>made with 💖 for Hack Club</footer>
+</main>
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============ CONFIG ============ */
+// Paste your Supabase project values here (see README). Leave empty for local demo mode.
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
+/* ================================ */
+
+const $ = id => document.getElementById(id);
+const LS_NUM = "tp_number", LS_SECRET = "tp_secret";
+const DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+const EMOJIS = ["💖","🌸","✨","🥺","😂","🫶","🐣","🍓","🌈","🔥","👋","🎉","😎","🧁","🦋","💌"];
+const NUM_RE = /^[0-9]{3,6}$/;
+
+/* ---------- backend ---------- */
+let api;
+if (!DEMO) {
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const call = async (fn, args) => {
+    const { data, error } = await sb.rpc(fn, args);
+    if (error) throw new Error(error.message);
+    return data;
+  };
+  api = {
+    claim:  (num, secret) => call("claim_number", { p_num: num, p_secret: secret }),
+    exists: (num) => call("number_exists", { p_num: num }),
+    send:   (from, secret, to, body) => call("send_message", { p_from: from, p_secret: secret, p_to: to, p_body: body }),
+    inbox:  (num, secret) => call("get_inbox", { p_num: num, p_secret: secret }),
+    release:(num, secret) => call("release_number", { p_num: num, p_secret: secret }),
+  };
+} else {
+  // Local-only fake backend so the UI works without any setup.
+  const KEY = "tp_demo_db";
+  const load = () => JSON.parse(localStorage.getItem(KEY) || '{"numbers":{},"messages":[],"id":0}');
+  const save = db => localStorage.setItem(KEY, JSON.stringify(db));
+  const owns = (db, n, s) => db.numbers[n] && db.numbers[n] === s;
+  api = {
+    async claim(num, secret){ const db = load(); if (db.numbers[num]) throw new Error("That number is already taken"); db.numbers[num] = secret; save(db); },
+    async exists(num){ return !!load().numbers[num]; },
+    async send(from, secret, to, body){
+      const db = load(); if (!owns(db, from, secret)) throw new Error("This isn't your number");
+      if (!db.numbers[to]) throw new Error("Nobody has that number yet");
+      db.messages.push({ id: ++db.id, to_num: to, from_num: from, body, created_at: new Date().toISOString() }); save(db);
+    },
+    async inbox(num, secret){
+      const db = load(); if (!owns(db, num, secret)) throw new Error("This isn't your number");
+      return db.messages.filter(m => m.to_num === num).sort((a,b)=>b.id-a.id).slice(0,50);
+    },
+    async release(num, secret){ const db = load(); if (!owns(db, num, secret)) return; delete db.numbers[num]; db.messages = db.messages.filter(m=>m.to_num!==num); save(db); },
+  };
+}
+
+/* ---------- helpers ---------- */
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600); }
+function setStatus(el, msg, ok){ el.textContent=msg||""; el.className="status "+(msg?(ok?"ok":"bad"):""); }
+function digitsOnly(el){ el.addEventListener("input",()=>{ el.value=el.value.replace(/\D/g,""); }); }
+function ago(iso){
+  const s=Math.max(1,Math.floor((Date.now()-new Date(iso))/1000));
+  if(s<60) return "just now"; if(s<3600) return Math.floor(s/60)+"m ago";
+  if(s<86400) return Math.floor(s/3600)+"h ago"; return Math.floor(s/86400)+"d ago";
+}
+const emojiOnly = s => /^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|\s){1,6}$/u.test(s) && /\p{Extended_Pictographic}/u.test(s);
+function getMine(){ try{ return { num: localStorage.getItem(LS_NUM), secret: localStorage.getItem(LS_SECRET) }; }catch{ return {}; } }
+
+/* ---------- floating emojis ---------- */
+(function(){
+  const box=$("floaters"), set=["💖","✨","🌸","🫧","⭐","🍓","🦋","☁️"];
+  for(let i=0;i<16;i++){
+    const s=document.createElement("span");
+    s.textContent=set[i%set.length];
+    s.style.left=Math.random()*100+"vw";
+    s.style.fontSize=(16+Math.random()*26)+"px";
+    s.style.animationDuration=(14+Math.random()*18)+"s";
+    s.style.animationDelay=(-Math.random()*30)+"s";
+    box.appendChild(s);
+  }
+})();
+
+/* ---------- views ---------- */
+let pollT=null, lastSeenId=0, firstLoad=true;
+function show(view){
+  $("claimView").classList.toggle("hidden", view!=="claim");
+  $("homeView").classList.toggle("hidden", view!=="home");
+}
+function enterHome(num){
+  $("myNum").textContent=num; show("home"); firstLoad=true; lastSeenId=0;
+  refreshInbox(); clearInterval(pollT); pollT=setInterval(refreshInbox,5000);
+}
+function leaveHome(){ clearInterval(pollT); show("claim"); }
+
+async function refreshInbox(){
+  const {num,secret}=getMine(); if(!num) return;
+  try{
+    const msgs=await api.inbox(num,secret);
+    const box=$("inbox"); box.innerHTML="";
+    if(!msgs.length){
+      box.innerHTML='<div class="empty"><div class="e">🍃</div>Nothing yet. Share your number with a friend!</div>';
+    }
+    let maxId=lastSeenId;
+    msgs.forEach(m=>{
+      const fresh=!firstLoad && m.id>lastSeenId;
+      if(m.id>maxId) maxId=m.id;
+      const d=document.createElement("div"); d.className="msg"+(fresh?" fresh":"");
+      const meta=document.createElement("div"); meta.className="meta";
+      const from=document.createElement("span"); from.className="from"; from.textContent="#"+m.from_num;
+      const right=document.createElement("span");
+      const time=document.createElement("span"); time.textContent=ago(m.created_at)+" ";
+      const reply=document.createElement("button"); reply.className="small lilac"; reply.textContent="↩ reply";
+      reply.onclick=()=>{ $("toInput").value=m.from_num; $("bodyInput").focus(); window.scrollTo({top:$("toInput").offsetTop-80,behavior:"smooth"}); };
+      right.append(time,reply); meta.append(from,right);
+      const body=document.createElement("div"); body.className="body"+(emojiOnly(m.body)?" big":""); body.textContent=m.body;
+      d.append(meta,body); box.appendChild(d);
+    });
+    if(!firstLoad && maxId>lastSeenId) toast("💌 New message!");
+    lastSeenId=maxId; firstLoad=false;
+  }catch(e){
+    if(/isn't your number|not your/i.test(e.message)){ toast("Your number was taken over 😢"); localStorage.removeItem(LS_NUM); localStorage.removeItem(LS_SECRET); leaveHome(); }
+  }
+}
+
+/* ---------- events ---------- */
+digitsOnly($("claimInput")); digitsOnly($("toInput"));
+
+$("claimBtn").onclick=async()=>{
+  const n=$("claimInput").value.trim(), st=$("claimStatus");
+  if(!NUM_RE.test(n)) return setStatus(st,"Use 3 to 6 digits please 🥺",false);
+  $("claimBtn").disabled=true; setStatus(st,"Checking… 🔍",true);
+  try{
+    const secret=crypto.randomUUID()+crypto.randomUUID();
+    await api.claim(n,secret);
+    localStorage.setItem(LS_NUM,n); localStorage.setItem(LS_SECRET,secret);
+    setStatus(st,"",true); toast("🎉 It's yours!"); enterHome(n);
+  }catch(e){ setStatus(st,(/taken/i.test(e.message)?"Aww, someone already has that one 💔 ":"")+e.message,false); }
+  finally{ $("claimBtn").disabled=false; }
+};
+$("claimInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("claimBtn").click(); });
+
+EMOJIS.forEach(e=>{
+  const b=document.createElement("button"); b.textContent=e; b.type="button";
+  b.onclick=()=>{ const i=$("bodyInput"); if(i.value.length+e.length<=140){ i.value+=e; i.focus(); updateCount(); } };
+  $("emojis").appendChild(b);
+});
+function updateCount(){ $("count").textContent=[...$("bodyInput").value].length; }
+$("bodyInput").addEventListener("input",updateCount);
+$("bodyInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("sendBtn").click(); });
+
+$("sendBtn").onclick=async()=>{
+  const {num,secret}=getMine(), to=$("toInput").value.trim(), body=$("bodyInput").value.trim(), st=$("sendStatus");
+  if(!NUM_RE.test(to)) return setStatus(st,"Enter their number (3 to 6 digits) 🥺",false);
+  if(!body) return setStatus(st,"Write something or tap an emoji ✨",false);
+  if(to===num) return setStatus(st,"Sending to yourself? Cute, but no 😅",false);
+  $("sendBtn").disabled=true;
+  try{
+    await api.send(num,secret,to,body);
+    $("bodyInput").value=""; updateCount(); setStatus(st,"Sent! 💌",true); toast("Delivered to #"+to+" 🚀");
+  }catch(e){ setStatus(st,e.message,false); }
+  finally{ $("sendBtn").disabled=false; }
+};
+
+$("copyBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText(getMine().num); toast("Copied! 📋"); }catch{ toast("Couldn't copy 😿"); } };
+$("refreshBtn").onclick=()=>{ refreshInbox(); toast("Refreshed ✨"); };
+$("releaseBtn").onclick=async()=>{
+  if(!confirm("Release this number? Anyone can claim it and your messages will be deleted.")) return;
+  const {num,secret}=getMine();
+  try{ await api.release(num,secret); }catch{}
+  localStorage.removeItem(LS_NUM); localStorage.removeItem(LS_SECRET);
+  leaveHome(); toast("Number released 👋");
+};
+
+/* ---------- boot ---------- */
+if(DEMO) $("demoBanner").classList.remove("hidden");
+const mine=getMine();
+if(mine.num && mine.secret) enterHome(mine.num); else show("claim");
+</script>
+</body>
+</html>
