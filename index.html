@@ -4,260 +4,594 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiny Pager</title>
-<meta name="description" content="Claim a number. Send tiny messages and emojis. No accounts, ever.">
+<meta name="description" content="Claim a number. Send tiny messages and emojis. No accounts, no database.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#4a3b63; --pink:#ff9ec4; --lilac:#c4b5ff; --mint:#9aeed7; --butter:#ffe69a; --cream:#fff8f0; --white:#fff;
-  --shadow:5px 5px 0 var(--ink);
+  --ink:#5b3a72; --ink2:#8a6aa3;
+  --pink:#ff8fc2; --pink2:#ffc8e2; --lilac:#c9b6ff; --mint:#a6f0d9; --butter:#ffe48a; --peach:#ffcfb0; --sky:#a9dcff;
+  --cream:#fff7fb; --white:#fff;
+  --shadow:0 6px 0 var(--ink);
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{
-  font-family:'Fredoka',system-ui,sans-serif; color:var(--ink);
-  background:radial-gradient(circle at 15% 10%,#ffe0ee 0,transparent 40%),
-             radial-gradient(circle at 85% 20%,#e3dcff 0,transparent 40%),
-             radial-gradient(circle at 50% 100%,#d6fff1 0,transparent 45%), var(--cream);
-  min-height:100vh; overflow-x:hidden;
+  font-family:'Fredoka',system-ui,sans-serif; color:var(--ink); min-height:100vh; overflow-x:hidden;
+  background-color:#ffe9f4;
+  background-image:
+    radial-gradient(circle at 12% 8%,#fff3a8 0,transparent 22%),
+    radial-gradient(circle at 90% 14%,#d9ccff 0,transparent 30%),
+    radial-gradient(circle at 80% 92%,#bff5e4 0,transparent 32%),
+    radial-gradient(rgba(255,255,255,.9) 2.2px,transparent 2.6px);
+  background-size:auto,auto,auto,26px 26px;
 }
-#floaters{position:fixed;inset:0;pointer-events:none;z-index:0}
-#floaters span{position:absolute;opacity:.55;animation:float linear infinite}
+.fl{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fl span{position:absolute;opacity:.6;animation:float linear infinite}
 @keyframes float{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(360deg)}}
-main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:28px 16px 60px}
-header{text-align:center;margin-bottom:22px}
-.mascot{font-size:64px;display:inline-block;animation:bob 2s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
-h1{margin:4px 0 2px;font-size:40px;letter-spacing:-.5px}
-h1 em{font-style:normal;background:var(--butter);padding:0 10px;border-radius:14px;border:3px solid var(--ink);display:inline-block;transform:rotate(-2deg)}
-.tag{margin:6px 0 0;font-size:18px;opacity:.8}
-.card{background:var(--white);border:3px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);padding:22px;margin-bottom:22px}
-.card h2{margin:0 0 12px;font-size:22px}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:26px 16px 50px}
+
+/* header */
+header{text-align:center;margin-bottom:20px}
+h1{font-family:'Chewy','Fredoka',cursive;font-weight:400;margin:6px 0 0;font-size:54px;line-height:1;letter-spacing:1px;color:var(--ink);
+  text-shadow:3px 3px 0 #fff,5px 5px 0 var(--pink2)}
+h1 .t2{color:var(--pink);text-shadow:3px 3px 0 #fff,5px 5px 0 var(--ink)}
+.tag{margin:12px auto 0;font-size:17px;font-weight:500;color:var(--ink2);max-width:360px}
+.ribbon{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 14px;box-shadow:0 3px 0 var(--ink);transform:rotate(-2deg);margin-bottom:6px}
+
+/* kawaii face */
+.face{width:74px;height:74px;margin:0 auto;border-radius:50%;background:var(--butter);border:4px solid var(--ink);position:relative;box-shadow:0 5px 0 var(--ink);animation:bob 2.4s ease-in-out infinite}
+.face::before,.face::after{content:"";position:absolute;top:30px;width:8px;height:12px;background:var(--ink);border-radius:50%;animation:blink 4s infinite}
+.face::before{left:19px}.face::after{right:19px}
+.face i{position:absolute;left:50%;top:44px;width:18px;height:9px;border:3px solid var(--ink);border-top:0;border-radius:0 0 18px 18px;transform:translateX(-50%)}
+.face b{position:absolute;top:40px;width:12px;height:7px;background:var(--pink);border-radius:50%;opacity:.8}
+.face b:nth-of-type(1){left:6px}.face b:nth-of-type(2){right:6px}
+.face u{position:absolute;top:-14px;left:50%;width:8px;height:18px;background:var(--pink);border:3px solid var(--ink);border-radius:8px;transform:translateX(-50%)}
+@keyframes bob{50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+
+/* cards */
+.card{background:var(--white);border:4px solid var(--ink);border-radius:30px;box-shadow:var(--shadow);padding:22px;margin-bottom:26px;position:relative}
+.card h2{font-family:'Chewy','Fredoka',cursive;font-weight:400;margin:0 0 12px;font-size:27px;letter-spacing:.5px}
+.card.tilt1{transform:rotate(-.6deg)}.card.tilt2{transform:rotate(.5deg)}
+.tape{position:absolute;top:-14px;left:50%;width:84px;height:24px;transform:translateX(-50%) rotate(-3deg);background:repeating-linear-gradient(45deg,#ffe48a 0 8px,#ffd2e8 8px 16px);opacity:.92;border:3px solid var(--ink);border-radius:6px}
 .hidden{display:none!important}
 label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
 input[type=text],input[type=tel]{
-  width:100%;font:inherit;font-size:20px;color:var(--ink);padding:12px 16px;border:3px solid var(--ink);border-radius:18px;background:var(--cream);outline:none;
+  width:100%;font:inherit;font-size:20px;color:var(--ink);padding:12px 18px;border:3px solid var(--ink);border-radius:20px;background:var(--cream);outline:none;transition:.15s;
 }
-input:focus{background:#fff;box-shadow:0 0 0 4px var(--lilac)}
+input::placeholder{color:#c3aad4}
+input:focus{background:#fff;box-shadow:0 0 0 5px var(--lilac);transform:scale(1.01)}
+.bigin{font-size:34px!important;text-align:center;letter-spacing:8px;font-weight:700}
 .row{display:flex;gap:10px;align-items:stretch}
 .row>*{min-width:0}
 button{
   font:inherit;font-weight:600;font-size:18px;color:var(--ink);cursor:pointer;
-  background:var(--pink);border:3px solid var(--ink);border-radius:18px;padding:11px 20px;box-shadow:3px 3px 0 var(--ink);
-  transition:transform .08s, box-shadow .08s;
+  background:var(--pink);border:3px solid var(--ink);border-radius:20px;padding:11px 20px;box-shadow:0 4px 0 var(--ink);
+  transition:transform .1s, box-shadow .1s;
 }
-button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
-button:disabled{opacity:.55;cursor:not-allowed}
-button.mint{background:var(--mint)} button.lilac{background:var(--lilac)} button.ghost{background:#fff}
-button.small{font-size:14px;padding:6px 12px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
-.hint{font-size:14px;opacity:.75;margin:10px 0 0}
-.status{min-height:22px;font-size:15px;font-weight:500;margin-top:8px}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+button:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+button.mint{background:var(--mint)} button.lilac{background:var(--lilac)} button.ghost{background:#fff} button.butter{background:var(--butter)}
+button.small{font-size:14px;padding:6px 12px;border-radius:14px;box-shadow:0 3px 0 var(--ink)}
+button.go{width:100%;font-size:22px;padding:14px;font-family:'Chewy','Fredoka',cursive;font-weight:400;letter-spacing:1px}
+.hint{font-size:14px;color:var(--ink2);margin:12px 0 0;text-align:center}
+.status{min-height:22px;font-size:15px;font-weight:600;margin-top:10px;text-align:center}
 .status.ok{color:#1d8f6e}.status.bad{color:#d6336c}
-.me{text-align:center;background:linear-gradient(135deg,var(--lilac),var(--pink));}
-.me .label{font-size:15px;font-weight:600;opacity:.85}
-.me .num{font-size:60px;font-weight:700;letter-spacing:4px;line-height:1.1;text-shadow:3px 3px 0 #fff}
-.me .actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-.emojis{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.emojis button{font-size:24px;padding:4px 8px;border-radius:14px;background:var(--cream);box-shadow:2px 2px 0 var(--ink)}
-.counter{font-size:13px;text-align:right;opacity:.7;margin-top:4px}
-#inbox{display:flex;flex-direction:column;gap:12px}
-.msg{background:var(--cream);border:3px solid var(--ink);border-radius:20px 20px 20px 6px;padding:12px 14px;position:relative}
-.msg.fresh{animation:pop .6s ease; background:var(--butter)}
-@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
-.msg .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:4px}
-.msg .meta .from{background:var(--mint);border:2px solid var(--ink);border-radius:10px;padding:1px 8px}
-.msg .body{font-size:20px;word-break:break-word}
-.msg .body.big{font-size:42px;line-height:1.2}
-.empty{text-align:center;padding:18px 0;opacity:.8}
-.empty .e{font-size:44px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:500;z-index:10;transition:transform .35s cubic-bezier(.3,1.6,.5,1);max-width:90vw}
+
+/* the pager device */
+.device{
+  background:linear-gradient(160deg,#ffb3d6,#d8c6ff);border:4px solid var(--ink);border-radius:36px;box-shadow:var(--shadow);
+  padding:22px 20px 20px;margin-bottom:26px;text-align:center;position:relative;
+}
+.device::before{content:"";position:absolute;top:-18px;left:50%;width:80px;height:26px;background:#fff;border:4px solid var(--ink);border-bottom:0;border-radius:16px 16px 0 0;transform:translateX(-50%);z-index:-1}
+.device .brand{font-family:'Chewy',cursive;font-size:17px;letter-spacing:2px;opacity:.85;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 6px}
+.led{width:14px;height:14px;border-radius:50%;background:#e5484d;border:3px solid var(--ink);display:inline-block;margin-right:6px;vertical-align:middle}
+.led.on{background:#1fe08a;box-shadow:0 0 10px #1fe08a}
+.led.wait{background:#ffb02e;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.screen{background:#cdf2d8;border:4px solid var(--ink);border-radius:20px;padding:10px 14px 12px;box-shadow:inset 0 5px 0 rgba(0,0,0,.1);position:relative;overflow:hidden}
+.screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 2px,transparent 2px 4px);pointer-events:none}
+.screen .lab{font-size:12px;font-weight:700;letter-spacing:2px;color:#3b6e55;text-transform:uppercase}
+.screen .num{font-family:'Chewy',cursive;font-size:62px;line-height:1.05;letter-spacing:8px;color:#28553f;text-shadow:2px 2px 0 rgba(255,255,255,.6)}
+.screen .st{font-size:13px;font-weight:600;color:#3b6e55}
+.knobs{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.knobs button{background:#fff;font-size:14px;padding:7px 14px;border-radius:999px;box-shadow:0 3px 0 var(--ink)}
+.device.ring{animation:wiggle .8s ease}
+.device.ring .screen{animation:flash .9s ease}
+@keyframes wiggle{0%,100%{transform:rotate(0)}12%{transform:rotate(-4deg) scale(1.03)}28%{transform:rotate(4deg) scale(1.03)}44%{transform:rotate(-3deg)}60%{transform:rotate(3deg)}76%{transform:rotate(-1.5deg)}}
+@keyframes flash{0%,40%,80%{background:#fff7a8}20%,60%,100%{background:#cdf2d8}}
+.nethint{background:var(--butter);border:3px dashed var(--ink);border-radius:18px;padding:10px 14px;font-size:14px;text-align:center;margin-bottom:22px;font-weight:500}
+
+/* sending */
+.sub{font-size:14px;font-weight:600;color:var(--ink2);margin:16px 0 6px}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.quick button{font-size:30px;padding:8px 0;border-radius:22px;background:var(--butter)}
+.quick button:nth-child(2){background:var(--mint)}.quick button:nth-child(3){background:var(--pink2)}
+.quick button:nth-child(4){background:var(--sky)}.quick button:nth-child(5){background:var(--peach)}
+.emojis{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.emojis button{font-size:21px;padding:2px 7px;border-radius:14px;background:var(--cream);box-shadow:0 3px 0 var(--ink)}
+.counter{font-size:13px;text-align:right;color:var(--ink2);margin-top:4px}
+
+/* inbox */
+#inbox{display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;align-items:flex-end}
+.av{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-size:24px;box-shadow:0 3px 0 var(--ink)}
+.bub{flex:1;min-width:0;border:3px solid var(--ink);border-radius:22px 22px 22px 6px;padding:10px 14px;position:relative}
+.msg.fresh .bub{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.5) rotate(-4deg);opacity:0}100%{transform:scale(1);opacity:1}}
+.bub .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:2px}
+.bub .meta .time{font-weight:500;opacity:.7}
+.bub .body{font-size:20px;word-break:break-word}
+.bub .body.big{font-size:44px;line-height:1.15}
+.bub .rep{margin-top:6px}
+.empty{text-align:center;padding:10px 0;color:var(--ink2);font-weight:500}
+.empty .e{font-size:50px;display:block;animation:bob 3s ease-in-out infinite}
+
+details.how summary{cursor:pointer;font-family:'Chewy',cursive;font-size:24px;list-style:none;display:flex;align-items:center;gap:8px}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary::after{content:"▾";margin-left:auto;transition:.2s}
+details.how[open] summary::after{transform:rotate(180deg)}
+.steps{display:grid;gap:10px;margin-top:14px}
+.step{display:flex;gap:12px;align-items:center;background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:10px 12px;font-size:15px;font-weight:500}
+.step .ic{flex:none;font-size:28px;width:48px;height:48px;border-radius:16px;border:3px solid var(--ink);display:grid;place-items:center}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-weight:600;z-index:30;transition:transform .4s cubic-bezier(.3,1.6,.5,1);max-width:90vw;border:3px solid #fff}
 .toast.show{transform:translateX(-50%) translateY(0)}
-.demo{background:var(--butter);border:3px dashed var(--ink);border-radius:16px;padding:8px 12px;font-size:13px;text-align:center;margin-bottom:18px}
-footer{text-align:center;font-size:14px;opacity:.7}
-@media(max-width:480px){.me .num{font-size:46px}h1{font-size:32px}.row.stack{flex-direction:column}}
+.conf{position:fixed;top:0;pointer-events:none;z-index:40;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+footer{text-align:center;font-weight:500;color:var(--ink2);font-size:14px}
+@media(max-width:480px){h1{font-size:44px}.screen .num{font-size:50px;letter-spacing:5px}.quick button{font-size:26px}}
+/* ===== extra cuteness ===== */
+::selection{background:var(--pink2);color:var(--ink)}
+html{scrollbar-color:var(--pink) #fff0f7}
+body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Ctext y='23' font-size='22'%3E%F0%9F%92%97%3C/text%3E%3C/svg%3E") 4 4,auto;
+  animation:bgshift 14s ease-in-out infinite alternate}
+@keyframes bgshift{from{background-color:#ffe9f4}to{background-color:#efe6ff}}
+button,summary,input{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Ctext y='23' font-size='22'%3E%F0%9F%92%96%3C/text%3E%3C/svg%3E") 4 4,pointer}
+input[type=text],input[type=tel]{cursor:text}
+header{position:relative;padding-top:22px}
+.tag{margin-top:26px!important}
+.rainbow{position:absolute;left:50%;top:62px;width:290px;height:145px;transform:translateX(-50%);border-radius:290px 290px 0 0;border:14px solid #ff8fc2;border-bottom:0;
+  box-shadow:inset 0 0 0 14px #ffcf8a,inset 0 0 0 28px #fff08a,inset 0 0 0 42px #a6f0d9;opacity:.85;z-index:-1;animation:rb 5s ease-in-out infinite}
+@keyframes rb{50%{transform:translateX(-50%) scale(1.04)}}
+.rainbow::before,.rainbow::after{content:"☁️";position:absolute;bottom:-16px;font-size:54px;filter:drop-shadow(0 3px 0 rgba(91,58,114,.25))}
+.rainbow::before{left:-34px}.rainbow::after{right:-34px}
+.mascotwrap{position:relative;width:120px;margin:22px auto 0}
+.speech{position:absolute;left:92px;top:-18px;background:#fff;border:3px solid var(--ink);border-radius:18px 18px 18px 4px;padding:3px 12px;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 var(--ink);animation:bob 3s ease-in-out infinite;z-index:3}
+.hand{position:absolute;top:42px;width:20px;height:20px;border-radius:50%;background:var(--butter);border:3px solid var(--ink);z-index:2}
+.hand.l{left:2px}.hand.r{right:2px;transform-origin:50% 100%;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,60%,100%{transform:rotate(0) translateY(0)}70%{transform:rotate(-25deg) translateY(-14px)}80%{transform:rotate(15deg) translateY(-18px)}90%{transform:rotate(-25deg) translateY(-14px)}}
+.face{cursor:pointer}
+.face.giggle{animation:giggle .6s ease}
+@keyframes giggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.1)}40%{transform:rotate(12deg) scale(1.1)}60%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}}
+h1{position:relative;display:inline-block}
+h1::before,h1::after{content:"✦";position:absolute;color:var(--pink);font-size:22px;text-shadow:none;animation:twinkle 2s ease-in-out infinite}
+h1::before{left:-26px;top:2px}
+h1::after{right:-26px;bottom:2px;color:#8f7bff;animation-delay:1s}
+@keyframes twinkle{0%,100%{transform:scale(.6) rotate(0);opacity:.5}50%{transform:scale(1.3) rotate(25deg);opacity:1}}
+.device{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-4px)}}
+.device.ring{animation:wiggle .8s ease}
+.marq{margin-top:6px;border-top:2px dashed rgba(40,85,63,.35);padding-top:4px;overflow:hidden;white-space:nowrap}
+.marq span{display:inline-block;font-weight:700;font-size:13px;letter-spacing:2px;color:#3b6e55;animation:marq 12s linear infinite;padding-left:100%}
+@keyframes marq{to{transform:translateX(-100%)}}
+.quick button:hover,.emojis button:hover{animation:jig .45s ease}
+@keyframes jig{25%{transform:translateY(-6px) rotate(-8deg)}60%{transform:translateY(-3px) rotate(8deg)}}
+.card h2::after{content:"";display:block;height:6px;width:64px;margin-top:6px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--pink) 0 10px,var(--lilac) 10px 20px,var(--mint) 20px 30px)}
+.bub::after{content:"";position:absolute;left:-12px;bottom:-3px;width:14px;height:14px;background:inherit;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);border-radius:0 0 0 14px;clip-path:polygon(0 0,100% 100%,0 100%)}
+.av{animation:bob 3.5s ease-in-out infinite}
+.msg:nth-child(2n) .av{animation-delay:-1.2s}
+.sp{position:fixed;pointer-events:none;z-index:50;font-size:16px;animation:spk .9s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(120deg);opacity:0}}
+footer span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+/* ===== learn section ===== */
+.learnhead{text-align:center;margin:8px 0 26px}
+.learnhead h2{font-family:'Chewy',cursive;font-weight:400;font-size:38px;margin:6px 0 2px;text-shadow:3px 3px 0 #fff,5px 5px 0 var(--lilac)}
+.learnhead p{margin:0;color:var(--ink2);font-weight:500}
+.lcard{padding-top:30px}
+.lcard h3{font-family:'Chewy',cursive;font-weight:400;font-size:25px;margin:0 0 4px}
+.lnum{position:absolute;top:-18px;left:22px;width:40px;height:40px;border-radius:50%;background:var(--pink);border:4px solid var(--ink);display:grid;place-items:center;font-family:'Chewy',cursive;font-size:22px;box-shadow:0 3px 0 var(--ink)}
+.lcard:nth-of-type(2) .lnum{background:var(--mint)}.lcard:nth-of-type(3) .lnum{background:var(--sky)}
+.lcard:nth-of-type(4) .lnum{background:var(--butter)}.lcard:nth-of-type(5) .lnum{background:var(--lilac)}
+.lp{margin:0 0 14px;color:var(--ink2);font-weight:500}
+.row.wrap{flex-wrap:wrap;gap:8px;margin-top:10px}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.mem{background:var(--cream);border:3px dashed var(--ink);border-radius:20px;padding:10px;text-align:center}
+.mem.st2{background:#e6fbf3;border-style:solid}
+.mh{font-size:13px;font-weight:700;color:var(--ink2)}
+.mv{font-family:'Chewy',cursive;font-size:34px;letter-spacing:4px;min-height:44px;line-height:44px;transition:.2s}
+.mv.empty{font-family:'Fredoka';font-size:15px;letter-spacing:0;opacity:.5;font-weight:500}
+.mv.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.lnote{margin-top:12px;background:var(--butter);border:3px solid var(--ink);border-radius:18px;padding:9px 14px;font-weight:500;font-size:15px;text-align:center}
+.lnote.big{font-size:16px;min-height:62px;display:flex;align-items:center;justify-content:center}
+.diagram{width:100%;height:auto;display:block;margin:4px 0 8px}
+.diagram line{stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-dasharray:2 9;opacity:.18;transition:.4s}
+.diagram line.on{stroke-dasharray:none;opacity:1;stroke:var(--pink)}
+.diagram line.on.direct{stroke:#1fc77e;stroke-width:6}
+.diagram .nd circle{fill:#fff;stroke:var(--ink);stroke-width:4}
+.diagram .em{font-size:30px;text-anchor:middle}
+.diagram .lb{font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle;font-family:'Fredoka',sans-serif}
+.pk{transition:transform .9s ease-in-out,opacity .3s;opacity:0}
+.pk.nt{transition:none}
+.pk.vis{opacity:1}
+.dots{display:inline-flex;gap:6px;align-items:center}
+.dots i{width:12px;height:12px;border-radius:50%;border:3px solid var(--ink);background:#fff}
+.dots i.on{background:var(--pink)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tb{background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:10px 4px;text-align:center;transition:.2s}
+.tb.win{background:#d9fbe9;box-shadow:0 0 0 4px #1fc77e}
+.tb .tbe{font-size:38px;line-height:1.1}
+.tb button{font-size:13px;padding:5px 8px;margin-top:6px}
+.tb .tbs{font-size:12px;font-weight:600;margin-top:6px;min-height:30px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-bottom:12px;cursor:pointer}
+.sw input{display:none}
+.sw .knob{width:56px;height:32px;border-radius:999px;border:3px solid var(--ink);background:#d3c9de;position:relative;transition:.2s;flex:none}
+.sw .knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink);transition:.2s;box-sizing:content-box;width:16px;height:16px}
+.sw input:checked+.knob{background:var(--mint)}
+.sw input:checked+.knob::after{transform:translateX(24px)}
+.qq{font-weight:600;font-size:18px;margin-bottom:10px}
+.qo{display:block;width:100%;text-align:left;font-size:16px;margin-bottom:8px;background:#fff;border-radius:16px}
+.qo.right{background:var(--mint)}.qo.wrong{background:#ffd0dc}
+.qf{font-weight:500;font-size:15px;min-height:22px;margin:6px 0 10px}
+.qp{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<div id="floaters"></div>
+<div class="fl" id="fl" aria-hidden="true"></div>
 <main>
   <header>
-    <div class="mascot">💌</div>
-    <h1>Tiny <em>Pager</em></h1>
-    <p class="tag">Claim a number. Send tiny love notes. No accounts, ever ✨</p>
+    <div class="ribbon">✨ no login · no database ✨</div>
+    <div class="rainbow" aria-hidden="true"></div>
+    <div class="mascotwrap">
+      <div class="speech" id="speech">hewwo! 💕</div>
+      <span class="hand l"></span><span class="hand r"></span>
+      <div class="face" id="face" title="boop!"><u></u><b></b><b></b><i></i></div>
+    </div>
+    <h1>Tiny <span class="t2">Pager</span></h1>
+    <p class="tag">Claim a number and send tiny love notes &amp; emojis 💌</p>
   </header>
 
-  <div id="demoBanner" class="demo hidden">🧪 Demo mode: messages only work inside this browser. Add Supabase keys to go live (see README).</div>
-
-  <!-- CLAIM VIEW -->
-  <section id="claimView" class="card">
+  <!-- CLAIM -->
+  <section id="claimView" class="card tilt1">
+    <div class="tape"></div>
     <h2>Pick your number 🎀</h2>
-    <label for="claimInput">Choose 3 to 6 digits</label>
-    <div class="row stack">
-      <input id="claimInput" type="tel" inputmode="numeric" maxlength="6" placeholder="e.g. 4242" autocomplete="off">
-      <button id="claimBtn" class="mint">Claim it!</button>
-    </div>
+    <label for="claimInput">3 to 6 digits, make it special!</label>
+    <input id="claimInput" class="bigin" type="tel" inputmode="numeric" maxlength="6" placeholder="4242" autocomplete="off">
+    <div style="height:14px"></div>
+    <button id="claimBtn" class="go mint">Claim it! 🌟</button>
     <div id="claimStatus" class="status"></div>
-    <p class="hint">One number per browser. It lives in this browser's local storage, so don't clear your site data or you'll lose it 🥺</p>
+    <p class="hint">Your number is saved in this browser. As long as you keep it (don't clear site data), it stays yours 🥺</p>
   </section>
 
-  <!-- HOME VIEW -->
+  <!-- HOME -->
   <section id="homeView" class="hidden">
-    <div class="card me">
-      <div class="label">your number is</div>
-      <div class="num" id="myNum">----</div>
-      <div class="actions">
-        <button id="copyBtn" class="small ghost">📋 Copy</button>
-        <button id="releaseBtn" class="small ghost">👋 Release number</button>
+    <div id="netHint" class="nethint hidden"></div>
+
+    <div class="device" id="pager">
+      <div class="brand"><span><i class="led wait" id="led"></i>PAGER</span><span>♡ ♡ ♡</span></div>
+      <div class="screen">
+        <div class="lab">my number</div>
+        <div class="num" id="myNum">----</div>
+        <div class="st" id="pill">connecting…</div>
+        <div class="marq"><span>♡ hello ♡ send love ♡ beep beep ♡ you're cute ♡ tiny notes, big feelings ♡</span></div>
+      </div>
+      <div class="knobs">
+        <button id="copyBtn">📋 Copy</button>
+        <button id="muteBtn">🔔 Sound on</button>
+        <button id="releaseBtn">👋 Release</button>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card tilt2">
+      <div class="tape"></div>
       <h2>Send a tiny note 💫</h2>
       <label for="toInput">To number</label>
-      <input id="toInput" type="tel" inputmode="numeric" maxlength="6" placeholder="their number" autocomplete="off">
-      <label for="bodyInput" style="margin-top:14px">Message or emojis</label>
+      <input id="toInput" class="bigin" type="tel" inputmode="numeric" maxlength="6" placeholder="1234" autocomplete="off">
+
+      <div class="sub">⚡ Quick stickers (one tap = sent!)</div>
+      <div class="quick" id="quick"></div>
+
+      <div class="sub">✏️ Or write something</div>
       <input id="bodyInput" type="text" maxlength="140" placeholder="hi! 🌸" autocomplete="off">
       <div class="counter"><span id="count">0</span>/140</div>
       <div class="emojis" id="emojis"></div>
-      <button id="sendBtn" style="width:100%">Send 🚀</button>
+      <button id="sendBtn" class="go">Send 🚀</button>
       <div id="sendStatus" class="status"></div>
     </div>
 
-    <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
-        <h2 style="margin:0">Your inbox 📬</h2>
-        <button id="refreshBtn" class="small ghost">↻ Refresh</button>
+    <div class="card tilt1">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2 style="margin:0">Inbox 📬</h2>
+        <button id="clearBtn" class="small ghost">🧹 Clear</button>
       </div>
       <div id="inbox"></div>
     </div>
   </section>
 
-  <footer>made with 💖 for Hack Club</footer>
+  <div class="card">
+    <details class="how">
+      <summary>🔍 How it works</summary>
+      <div class="steps">
+        <div class="step"><span class="ic" style="background:var(--mint)">🧁</span><span>Your number lives in <b>your browser</b> (local storage). No account, no database.</span></div>
+        <div class="step"><span class="ic" style="background:var(--sky)">🤝</span><span>A free public matchmaker only <b>introduces</b> two browsers. It never sees your notes.</span></div>
+        <div class="step"><span class="ic" style="background:var(--pink2)">💌</span><span>Notes fly <b>straight from browser to browser</b>. Open the page to receive them!</span></div>
+      </div>
+    </details>
+  </div>
+
+  <section id="learn">
+    <div class="learnhead">
+      <div class="ribbon">🎓 explorable</div>
+      <h2>Learn it by playing</h2>
+      <p>Tiny experiments that show how Tiny Pager works. Poke everything!</p>
+    </div>
+
+    <!-- 1: localStorage -->
+    <div class="card lcard">
+      <div class="lnum">1</div>
+      <h3>🧁 Your browser has a memory</h3>
+      <p class="lp">Tiny Pager keeps your number in <b>localStorage</b>. Save one, then close the tab!</p>
+      <div class="row stack">
+        <input id="lsIn" type="tel" inputmode="numeric" maxlength="6" placeholder="type a number" autocomplete="off">
+        <button id="lsSave" class="mint">💾 Save</button>
+      </div>
+      <div class="boxes">
+        <div class="mem"><div class="mh">🧠 Page memory</div><div class="mv" id="lsVar">empty</div></div>
+        <div class="mem st2"><div class="mh">🗄️ localStorage</div><div class="mv" id="lsStore">empty</div></div>
+      </div>
+      <div class="row wrap">
+        <button id="lsClose" class="small ghost">❌ Close the tab</button>
+        <button id="lsWipe" class="small ghost">🧹 Clear site data</button>
+      </div>
+      <div class="lnote" id="lsNote">Page memory forgets when the tab closes. localStorage doesn't.</div>
+    </div>
+
+    <!-- 2: p2p -->
+    <div class="card lcard">
+      <div class="lnum">2</div>
+      <h3>🤝 Browser to browser</h3>
+      <p class="lp">No server stores your notes. Step through how two browsers meet.</p>
+      <svg id="p2p" viewBox="0 0 320 210" class="diagram" role="img" aria-label="Diagram of two browsers and a matchmaker">
+        <line id="l-ym" x1="60" y1="150" x2="160" y2="50"/>
+        <line id="l-fm" x1="260" y1="150" x2="160" y2="50"/>
+        <line id="l-yf" x1="60" y1="150" x2="260" y2="150"/>
+        <g class="nd"><circle cx="60" cy="150" r="27"/><text x="60" y="161" class="em">🐰</text><text x="60" y="198" class="lb">You #4242</text></g>
+        <g class="nd"><circle cx="260" cy="150" r="27"/><text x="260" y="161" class="em">🦊</text><text x="260" y="198" class="lb">Friend #777</text></g>
+        <g class="nd"><circle cx="160" cy="50" r="27"/><text x="160" y="61" class="em">☁️</text><text x="160" y="16" class="lb">Matchmaker</text></g>
+        <text id="pk" class="em pk" x="0" y="0">💌</text>
+      </svg>
+      <div class="lnote big" id="p2pText"></div>
+      <div class="row wrap" style="justify-content:center">
+        <button id="p2pBack" class="small ghost">◀ Back</button>
+        <span class="dots" id="p2pDots"></span>
+        <button id="p2pNext" class="small mint">Next ▶</button>
+      </div>
+    </div>
+
+    <!-- 3: unique ids -->
+    <div class="card lcard">
+      <div class="lnum">3</div>
+      <h3>🎟️ Who gets the number?</h3>
+      <p class="lp">Three browsers all want <b>#4242</b>. Who wins?</p>
+      <div class="trio" id="trio"></div>
+      <div class="lnote" id="trioNote">The matchmaker lets only <b>one</b> browser hold an ID at a time.</div>
+      <button id="trioReset" class="small ghost">🔄 Reset</button>
+    </div>
+
+    <!-- 4: online/offline -->
+    <div class="card lcard">
+      <div class="lnum">4</div>
+      <h3>💤 Online or offline?</h3>
+      <p class="lp">Notes fly straight to your friend, so what if they aren't there?</p>
+      <label class="sw"><input type="checkbox" id="onl" checked><span class="knob"></span>🦊 Friend is <b id="onlt">online</b></label>
+      <button id="onSend" class="go mint" style="font-size:20px;padding:10px">Send 💌 to #777</button>
+      <div class="lnote big" id="onRes">Try it with your friend online, then offline!</div>
+    </div>
+
+    <!-- 5: quiz -->
+    <div class="card lcard">
+      <div class="lnum">5</div>
+      <h3>🧠 Quick quiz</h3>
+      <div id="quiz"></div>
+    </div>
+  </section>
+
+  <footer>made with <span>💖</span> for Hack Club</footer>
 </main>
 <div id="toast" class="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-/* ============ CONFIG ============ */
-// Paste your Supabase project values here (see README). Leave empty for local demo mode.
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
-/* ================================ */
-
 const $ = id => document.getElementById(id);
-const LS_NUM = "tp_number", LS_SECRET = "tp_secret";
-const DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
-const EMOJIS = ["💖","🌸","✨","🥺","😂","🫶","🐣","🍓","🌈","🔥","👋","🎉","😎","🧁","🦋","💌"];
-const NUM_RE = /^[0-9]{3,6}$/;
+const LS_NUM="tp_number", LS_INBOX="tp_inbox", LS_MUTE="tp_mute";
+const PREFIX="tinypager-v1-";
+const NUM_RE=/^[0-9]{3,6}$/;
+const EMOJIS=["💖","🌸","✨","🥺","😂","🫶","🐣","🍓","🌈","🔥","👋","🎉","😎","🧁","🦋","💌"];
+const QUICK=["💌","✨","🌸","🚀","🧸"];
+const AVATARS=["🐰","🐱","🐻","🦊","🐼","🐸","🐥","🦄","🐙","🐳","🦋","🐹"];
+const BUBBLES=["#fff0f7","#f1ebff","#e6fbf3","#fff6d6","#e4f4ff","#ffeadb"];
+const AVBG=["#ffc8e2","#c9b6ff","#a6f0d9","#ffe48a","#a9dcff","#ffcfb0"];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const hash=s=>{ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
 
-/* ---------- backend ---------- */
-let api;
-if (!DEMO) {
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const call = async (fn, args) => {
-    const { data, error } = await sb.rpc(fn, args);
-    if (error) throw new Error(error.message);
-    return data;
-  };
-  api = {
-    claim:  (num, secret) => call("claim_number", { p_num: num, p_secret: secret }),
-    exists: (num) => call("number_exists", { p_num: num }),
-    send:   (from, secret, to, body) => call("send_message", { p_from: from, p_secret: secret, p_to: to, p_body: body }),
-    inbox:  (num, secret) => call("get_inbox", { p_num: num, p_secret: secret }),
-    release:(num, secret) => call("release_number", { p_num: num, p_secret: secret }),
-  };
-} else {
-  // Local-only fake backend so the UI works without any setup.
-  const KEY = "tp_demo_db";
-  const load = () => JSON.parse(localStorage.getItem(KEY) || '{"numbers":{},"messages":[],"id":0}');
-  const save = db => localStorage.setItem(KEY, JSON.stringify(db));
-  const owns = (db, n, s) => db.numbers[n] && db.numbers[n] === s;
-  api = {
-    async claim(num, secret){ const db = load(); if (db.numbers[num]) throw new Error("That number is already taken"); db.numbers[num] = secret; save(db); },
-    async exists(num){ return !!load().numbers[num]; },
-    async send(from, secret, to, body){
-      const db = load(); if (!owns(db, from, secret)) throw new Error("This isn't your number");
-      if (!db.numbers[to]) throw new Error("Nobody has that number yet");
-      db.messages.push({ id: ++db.id, to_num: to, from_num: from, body, created_at: new Date().toISOString() }); save(db);
-    },
-    async inbox(num, secret){
-      const db = load(); if (!owns(db, num, secret)) throw new Error("This isn't your number");
-      return db.messages.filter(m => m.to_num === num).sort((a,b)=>b.id-a.id).slice(0,50);
-    },
-    async release(num, secret){ const db = load(); if (!owns(db, num, secret)) return; delete db.numbers[num]; db.messages = db.messages.filter(m=>m.to_num!==num); save(db); },
-  };
-}
+/* ---------- storage ---------- */
+const lsGet=(k,d=null)=>{ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch{ return d; } };
+const lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch{} };
+const lsDel=k=>{ try{ localStorage.removeItem(k); }catch{} };
+const loadInbox=()=>{ try{ const a=JSON.parse(lsGet(LS_INBOX,"[]")); return Array.isArray(a)?a:[]; }catch{ return []; } };
 
-/* ---------- helpers ---------- */
+/* ---------- state ---------- */
+let peer=null, myNum=null, loopId=0, pending=null, busy=false;
+let inbox=loadInbox(), muted=lsGet(LS_MUTE)==="1";
+
+/* ---------- ui helpers ---------- */
 let toastT;
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600); }
-function setStatus(el, msg, ok){ el.textContent=msg||""; el.className="status "+(msg?(ok?"ok":"bad"):""); }
+function setStatus(el,msg,ok){ el.textContent=msg||""; el.className="status "+(msg?(ok?"ok":"bad"):""); }
 function digitsOnly(el){ el.addEventListener("input",()=>{ el.value=el.value.replace(/\D/g,""); }); }
-function ago(iso){
-  const s=Math.max(1,Math.floor((Date.now()-new Date(iso))/1000));
+function ago(ts){
+  const s=Math.max(1,Math.floor((Date.now()-ts)/1000));
   if(s<60) return "just now"; if(s<3600) return Math.floor(s/60)+"m ago";
   if(s<86400) return Math.floor(s/3600)+"h ago"; return Math.floor(s/86400)+"d ago";
 }
-const emojiOnly = s => /^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|\s){1,6}$/u.test(s) && /\p{Extended_Pictographic}/u.test(s);
-function getMine(){ try{ return { num: localStorage.getItem(LS_NUM), secret: localStorage.getItem(LS_SECRET) }; }catch{ return {}; } }
+const emojiOnly=s=>/^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|\s){1,6}$/u.test(s)&&/\p{Extended_Pictographic}/u.test(s);
+function setOnline(state){
+  $("led").className="led "+(state==="on"?"on":state==="off"?"":"wait");
+  $("pill").textContent=state==="on"?"● online · ready for notes":state==="off"?"● offline":"● connecting…";
+}
+function confetti(set=["💖","✨","🌸","⭐","🎀","🫧"],n=26){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for(let i=0;i<n;i++){
+    const s=document.createElement("span"); s.className="conf"; s.textContent=set[i%set.length];
+    s.style.left=Math.random()*100+"vw"; s.style.fontSize=(16+Math.random()*20)+"px";
+    s.style.animationDuration=(1.6+Math.random()*1.6)+"s"; s.style.animationDelay=(Math.random()*.4)+"s";
+    s.style.transform="translateY(-30px)"; document.body.appendChild(s); setTimeout(()=>s.remove(),4200);
+  }
+}
 
-/* ---------- floating emojis ---------- */
+/* ---------- retro beep-beep ---------- */
+let audio=null;
+function unlockAudio(){ try{ audio=audio||new (window.AudioContext||window.webkitAudioContext)(); if(audio.state==="suspended") audio.resume(); }catch{} }
+document.addEventListener("pointerdown",unlockAudio,{once:true});
+function beep(){
+  if(muted) return; unlockAudio(); if(!audio) return;
+  const t0=audio.currentTime;
+  [0,.16,.5,.66].forEach(off=>{
+    const o=audio.createOscillator(), g=audio.createGain();
+    o.type="square"; o.frequency.value=off<.4?1320:1760;
+    g.gain.setValueAtTime(0,t0+off); g.gain.linearRampToValueAtTime(.06,t0+off+.01); g.gain.linearRampToValueAtTime(0,t0+off+.11);
+    o.connect(g).connect(audio.destination); o.start(t0+off); o.stop(t0+off+.12);
+  });
+}
+function ring(){ const el=$("pager"); el.classList.remove("ring"); void el.offsetWidth; el.classList.add("ring"); beep(); confetti(["💌","✨","💖"],14); }
+function paintMute(){ $("muteBtn").textContent=muted?"🔕 Sound off":"🔔 Sound on"; }
+
+/* ---------- floating bg ---------- */
 (function(){
-  const box=$("floaters"), set=["💖","✨","🌸","🫧","⭐","🍓","🦋","☁️"];
-  for(let i=0;i<16;i++){
-    const s=document.createElement("span");
-    s.textContent=set[i%set.length];
-    s.style.left=Math.random()*100+"vw";
-    s.style.fontSize=(16+Math.random()*26)+"px";
-    s.style.animationDuration=(14+Math.random()*18)+"s";
-    s.style.animationDelay=(-Math.random()*30)+"s";
+  const box=$("fl"), set=["💖","✨","🌸","🫧","⭐","🍓","🦋","☁️","🎀"];
+  for(let i=0;i<18;i++){
+    const s=document.createElement("span"); s.textContent=set[i%set.length];
+    s.style.left=Math.random()*100+"vw"; s.style.fontSize=(16+Math.random()*26)+"px";
+    s.style.animationDuration=(14+Math.random()*18)+"s"; s.style.animationDelay=(-Math.random()*30)+"s";
     box.appendChild(s);
   }
 })();
 
-/* ---------- views ---------- */
-let pollT=null, lastSeenId=0, firstLoad=true;
-function show(view){
-  $("claimView").classList.toggle("hidden", view!=="claim");
-  $("homeView").classList.toggle("hidden", view!=="home");
-}
-function enterHome(num){
-  $("myNum").textContent=num; show("home"); firstLoad=true; lastSeenId=0;
-  refreshInbox(); clearInterval(pollT); pollT=setInterval(refreshInbox,5000);
-}
-function leaveHome(){ clearInterval(pollT); show("claim"); }
-
-async function refreshInbox(){
-  const {num,secret}=getMine(); if(!num) return;
-  try{
-    const msgs=await api.inbox(num,secret);
-    const box=$("inbox"); box.innerHTML="";
-    if(!msgs.length){
-      box.innerHTML='<div class="empty"><div class="e">🍃</div>Nothing yet. Share your number with a friend!</div>';
-    }
-    let maxId=lastSeenId;
-    msgs.forEach(m=>{
-      const fresh=!firstLoad && m.id>lastSeenId;
-      if(m.id>maxId) maxId=m.id;
-      const d=document.createElement("div"); d.className="msg"+(fresh?" fresh":"");
-      const meta=document.createElement("div"); meta.className="meta";
-      const from=document.createElement("span"); from.className="from"; from.textContent="#"+m.from_num;
-      const right=document.createElement("span");
-      const time=document.createElement("span"); time.textContent=ago(m.created_at)+" ";
-      const reply=document.createElement("button"); reply.className="small lilac"; reply.textContent="↩ reply";
-      reply.onclick=()=>{ $("toInput").value=m.from_num; $("bodyInput").focus(); window.scrollTo({top:$("toInput").offsetTop-80,behavior:"smooth"}); };
-      right.append(time,reply); meta.append(from,right);
-      const body=document.createElement("div"); body.className="body"+(emojiOnly(m.body)?" big":""); body.textContent=m.body;
-      d.append(meta,body); box.appendChild(d);
+/* ---------- peer-to-peer ---------- */
+function openPeer(num){
+  return new Promise((resolve,reject)=>{
+    let settled=false;
+    const p=new Peer(PREFIX+num);
+    const timer=setTimeout(()=>{ if(!settled){ settled=true; try{p.destroy()}catch{} reject({type:"timeout"}); } },12000);
+    p.on("open",()=>{ if(settled) return; settled=true; clearTimeout(timer); resolve(p); });
+    p.on("error",e=>{
+      if(!settled){ settled=true; clearTimeout(timer); try{p.destroy()}catch{} reject(e); }
+      else onRuntimeError(e);
     });
-    if(!firstLoad && maxId>lastSeenId) toast("💌 New message!");
-    lastSeenId=maxId; firstLoad=false;
-  }catch(e){
-    if(/isn't your number|not your/i.test(e.message)){ toast("Your number was taken over 😢"); localStorage.removeItem(LS_NUM); localStorage.removeItem(LS_SECRET); leaveHome(); }
+  });
+}
+function attachPeer(p){
+  p.on("connection",onIncoming);
+  p.on("open",()=>setOnline("on"));
+  p.on("disconnected",()=>{ setOnline("off"); setTimeout(()=>{ try{ if(p.disconnected&&!p.destroyed) p.reconnect(); }catch{} },2500); });
+}
+function onRuntimeError(e){
+  if(e.type==="peer-unavailable" && pending){ pending.fail(new Error("offline")); return; }
+  if(["network","server-error","socket-error","socket-closed"].includes(e.type)){
+    setOnline("off");
+    setTimeout(()=>{ try{ if(peer&&peer.disconnected&&!peer.destroyed) peer.reconnect(); }catch{} },3000);
   }
 }
+function onIncoming(conn){
+  conn.on("data",d=>{
+    if(!d||typeof d!=="object"||!NUM_RE.test(String(d.from))||typeof d.body!=="string") return;
+    const body=d.body.replace(/[\u0000-\u001f]/g,"").slice(0,140).trim();
+    if(!body) return;
+    const m={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),from:String(d.from),body,at:Date.now()};
+    inbox.unshift(m); inbox=inbox.slice(0,50); lsSet(LS_INBOX,JSON.stringify(inbox));
+    renderInbox(m.id); ring();
+    try{ conn.send({ack:true}); }catch{}
+  });
+}
+function sendNote(to,body){
+  return new Promise((resolve,reject)=>{
+    const conn=peer.connect(PREFIX+to,{reliable:true});
+    const fail=err=>{ clearTimeout(timer); pending=null; try{conn.close()}catch{}; reject(err); };
+    const timer=setTimeout(()=>fail(new Error("offline")),7000);
+    pending={fail};
+    conn.on("open",()=>{ conn.send({from:myNum,body}); });
+    conn.on("data",d=>{ if(d&&d.ack){ clearTimeout(timer); pending=null; resolve(); setTimeout(()=>{try{conn.close()}catch{}},300); } });
+    conn.on("error",()=>fail(new Error("offline")));
+  });
+}
+
+/* ---------- views ---------- */
+function show(view){
+  $("claimView").classList.toggle("hidden",view!=="claim");
+  $("homeView").classList.toggle("hidden",view!=="home");
+}
+function showHome(num){ myNum=num; $("myNum").textContent=num; show("home"); renderInbox(); paintMute(); }
+function connectLoop(num){
+  const id=++loopId; setOnline("connecting");
+  (async()=>{
+    for(let n=0;id===loopId;n++){
+      try{
+        const p=await openPeer(num);
+        if(id!==loopId){ p.destroy(); return; }
+        peer=p; attachPeer(p); setOnline("on"); $("netHint").classList.add("hidden"); return;
+      }catch(e){
+        setOnline("connecting");
+        if(n>=3){
+          const h=$("netHint"); h.classList.remove("hidden");
+          h.textContent="Still reconnecting #"+num+"… If Tiny Pager is open in another tab, close it. If someone else grabbed this number, tap Release and claim a new one.";
+        }
+        await sleep(4000);
+      }
+    }
+  })();
+}
+function renderInbox(freshId){
+  const box=$("inbox"); box.innerHTML="";
+  if(!inbox.length){ box.innerHTML='<div class="empty"><span class="e">🍃</span>Nothing yet.<br>Share your number with a friend!</div>'; return; }
+  inbox.forEach(m=>{
+    const h=hash(m.from);
+    const row=document.createElement("div"); row.className="msg"+(m.id===freshId?" fresh":"");
+    const av=document.createElement("div"); av.className="av"; av.textContent=AVATARS[h%AVATARS.length]; av.style.background=AVBG[h%AVBG.length];
+    const bub=document.createElement("div"); bub.className="bub"; bub.style.background=m.id===freshId?"var(--butter)":BUBBLES[h%BUBBLES.length];
+    const meta=document.createElement("div"); meta.className="meta";
+    const from=document.createElement("span"); from.textContent="#"+m.from;
+    const time=document.createElement("span"); time.className="time"; time.textContent=ago(m.at);
+    meta.append(from,time);
+    const body=document.createElement("div"); body.className="body"+(emojiOnly(m.body)?" big":""); body.textContent=m.body;
+    const reply=document.createElement("button"); reply.className="small lilac rep"; reply.textContent="↩ reply";
+    reply.onclick=()=>{ $("toInput").value=m.from; $("bodyInput").focus(); $("toInput").scrollIntoView({behavior:"smooth",block:"center"}); };
+    bub.append(meta,body,reply); row.append(av,bub); box.appendChild(row);
+  });
+}
+
+/* ---------- sending ---------- */
+async function doSend(body){
+  const to=$("toInput").value.trim(), st=$("sendStatus");
+  if(!NUM_RE.test(to)) return setStatus(st,"Enter their number first (3 to 6 digits) 🥺",false);
+  if(!body) return setStatus(st,"Write something or tap a sticker ✨",false);
+  if(to===myNum) return setStatus(st,"Sending to yourself? Cute, but no 😅",false);
+  if(!peer||peer.disconnected||peer.destroyed) return setStatus(st,"You're offline right now. Reconnecting… 🔌",false);
+  if(busy) return; busy=true; setBusy(true); setStatus(st,"Sending… 💨",true);
+  try{
+    await sendNote(to,body);
+    setStatus(st,"Delivered to #"+to+"! 💌",true); toast("Delivered 🚀"); confetti();
+    if(body===$("bodyInput").value.trim()){ $("bodyInput").value=""; updateCount(); }
+  }catch{
+    setStatus(st,"#"+to+" isn't online right now 💤 Try again when they open Tiny Pager.",false);
+  }finally{ busy=false; setBusy(false); }
+}
+function setBusy(b){ $("sendBtn").disabled=b; document.querySelectorAll("#quick button").forEach(x=>x.disabled=b); }
+function updateCount(){ $("count").textContent=[...$("bodyInput").value].length; }
 
 /* ---------- events ---------- */
 digitsOnly($("claimInput")); digitsOnly($("toInput"));
@@ -267,12 +601,13 @@ $("claimBtn").onclick=async()=>{
   if(!NUM_RE.test(n)) return setStatus(st,"Use 3 to 6 digits please 🥺",false);
   $("claimBtn").disabled=true; setStatus(st,"Checking… 🔍",true);
   try{
-    const secret=crypto.randomUUID()+crypto.randomUUID();
-    await api.claim(n,secret);
-    localStorage.setItem(LS_NUM,n); localStorage.setItem(LS_SECRET,secret);
-    setStatus(st,"",true); toast("🎉 It's yours!"); enterHome(n);
-  }catch(e){ setStatus(st,(/taken/i.test(e.message)?"Aww, someone already has that one 💔 ":"")+e.message,false); }
-  finally{ $("claimBtn").disabled=false; }
+    const p=await openPeer(n);
+    peer=p; attachPeer(p); lsSet(LS_NUM,n); setStatus(st,"",true);
+    showHome(n); setOnline("on"); toast("🎉 It's yours!"); confetti(undefined,40);
+  }catch(e){
+    if(e&&e.type==="unavailable-id") setStatus(st,"Aww, someone already has that one 💔 Try another!",false);
+    else setStatus(st,"Couldn't reach the matchmaker. Check your internet and try again 🥺",false);
+  }finally{ $("claimBtn").disabled=false; }
 };
 $("claimInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("claimBtn").click(); });
 
@@ -281,37 +616,167 @@ EMOJIS.forEach(e=>{
   b.onclick=()=>{ const i=$("bodyInput"); if(i.value.length+e.length<=140){ i.value+=e; i.focus(); updateCount(); } };
   $("emojis").appendChild(b);
 });
-function updateCount(){ $("count").textContent=[...$("bodyInput").value].length; }
+QUICK.forEach(e=>{
+  const b=document.createElement("button"); b.textContent=e; b.type="button"; b.title="Send "+e;
+  b.onclick=()=>doSend(e);
+  $("quick").appendChild(b);
+});
 $("bodyInput").addEventListener("input",updateCount);
 $("bodyInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("sendBtn").click(); });
+$("sendBtn").onclick=()=>doSend($("bodyInput").value.trim());
 
-$("sendBtn").onclick=async()=>{
-  const {num,secret}=getMine(), to=$("toInput").value.trim(), body=$("bodyInput").value.trim(), st=$("sendStatus");
-  if(!NUM_RE.test(to)) return setStatus(st,"Enter their number (3 to 6 digits) 🥺",false);
-  if(!body) return setStatus(st,"Write something or tap an emoji ✨",false);
-  if(to===num) return setStatus(st,"Sending to yourself? Cute, but no 😅",false);
-  $("sendBtn").disabled=true;
-  try{
-    await api.send(num,secret,to,body);
-    $("bodyInput").value=""; updateCount(); setStatus(st,"Sent! 💌",true); toast("Delivered to #"+to+" 🚀");
-  }catch(e){ setStatus(st,e.message,false); }
-  finally{ $("sendBtn").disabled=false; }
+$("copyBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText(myNum); toast("Copied! 📋"); }catch{ toast("Couldn't copy 😿"); } };
+$("muteBtn").onclick=()=>{ muted=!muted; lsSet(LS_MUTE,muted?"1":"0"); paintMute(); if(!muted) beep(); };
+$("clearBtn").onclick=()=>{ inbox=[]; lsSet(LS_INBOX,"[]"); renderInbox(); toast("Inbox cleared 🧹"); };
+$("releaseBtn").onclick=()=>{
+  if(!confirm("Release this number? Anyone can claim it, and your inbox will be cleared.")) return;
+  loopId++; try{ peer&&peer.destroy(); }catch{} peer=null;
+  lsDel(LS_NUM); lsDel(LS_INBOX); inbox=[]; $("netHint").classList.add("hidden");
+  show("claim"); toast("Number released 👋");
 };
+window.addEventListener("pagehide",()=>{ try{ peer&&peer.destroy(); }catch{} });
+setInterval(()=>{ if(!$("homeView").classList.contains("hidden")) renderInbox(); },60000);
 
-$("copyBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText(getMine().num); toast("Copied! 📋"); }catch{ toast("Couldn't copy 😿"); } };
-$("refreshBtn").onclick=()=>{ refreshInbox(); toast("Refreshed ✨"); };
-$("releaseBtn").onclick=async()=>{
-  if(!confirm("Release this number? Anyone can claim it and your messages will be deleted.")) return;
-  const {num,secret}=getMine();
-  try{ await api.release(num,secret); }catch{}
-  localStorage.removeItem(LS_NUM); localStorage.removeItem(LS_SECRET);
-  leaveHome(); toast("Number released 👋");
-};
+/* ---------- explorable 1: localStorage ---------- */
+(function(){
+  const KEY="tp_learn_demo"; let mem=null;
+  digitsOnly($("lsIn"));
+  const paint=(el,v,pop)=>{ el.textContent=v||"empty"; el.classList.toggle("empty",!v); if(pop){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } };
+  const draw=(popV,popS)=>{ paint($("lsVar"),mem,popV); paint($("lsStore"),lsGet(KEY),popS); };
+  const note=t=>$("lsNote").textContent=t;
+  $("lsSave").onclick=()=>{
+    const v=$("lsIn").value.trim(); if(!v) return note("Type a number first 🥺");
+    mem=v; lsSet(KEY,v); draw(true,true); note("Saved in both! Now close the tab 👇");
+  };
+  $("lsClose").onclick=()=>{
+    mem=null; draw(true,false); note("Tab closed… page memory forgot everything 💨");
+    setTimeout(()=>{
+      const s=lsGet(KEY);
+      if(s){ mem=s; draw(true,false); note("Tab reopened! The page read your number back from localStorage 🎉"); }
+      else note("Tab reopened, but nothing was saved, so there's nothing to load 🥺");
+    },1500);
+  };
+  $("lsWipe").onclick=()=>{ lsDel(KEY); draw(false,true); note("Site data cleared! Now close the tab and see what comes back 👀"); };
+  mem=lsGet(KEY); draw(false,false);
+})();
+
+/* ---------- explorable 2: browser to browser ---------- */
+(function(){
+  const POS={you:[60,150],fr:[260,150],mm:[160,50]};
+  const STEPS=[
+    {t:"Everyone checks in with the matchmaker using their ID (like tinypager-v1-4242).",on:["ym","fm"]},
+    {t:"You ask the matchmaker: “is #777 around?”",on:["ym","fm"],pk:["you","mm"]},
+    {t:"The matchmaker introduces you two by swapping connection info.",on:["ym","fm"],pk:["mm","fr"]},
+    {t:"Connected! You have a direct line now, and the matchmaker steps aside.",on:["yf"]},
+    {t:"Your note 💌 flies straight to your friend. The matchmaker never sees it!",on:["yf"],pk:["you","fr"]}
+  ];
+  let i=0; const pk=$("pk");
+  $("p2pDots").innerHTML=STEPS.map(()=>"<i></i>").join("");
+  const at=(k,nt)=>{ pk.classList.toggle("nt",!!nt); pk.style.transform="translate("+POS[k][0]+"px,"+(POS[k][1]+10)+"px)"; };
+  function draw(){
+    const s=STEPS[i];
+    ["ym","fm","yf"].forEach(k=>{ const l=$("l-"+k); l.classList.toggle("on",s.on.includes(k)); l.classList.toggle("direct",k==="yf"); });
+    $("p2pText").textContent=s.t;
+    [...$("p2pDots").children].forEach((d,n)=>d.classList.toggle("on",n===i));
+    $("p2pBack").disabled=i===0; $("p2pNext").textContent=i===STEPS.length-1?"🔁 Replay":"Next ▶";
+    if(s.pk){ at(s.pk[0],true); pk.classList.add("vis"); void pk.getBoundingClientRect(); setTimeout(()=>{ at(s.pk[1],false); },30); setTimeout(()=>pk.classList.remove("vis"),1100); if(i===4) confetti(["💌","✨"],8); }
+    else pk.classList.remove("vis");
+  }
+  $("p2pNext").onclick=()=>{ i=i===STEPS.length-1?0:i+1; draw(); };
+  $("p2pBack").onclick=()=>{ if(i>0){ i--; draw(); } };
+  at("you",true); draw();
+})();
+
+/* ---------- explorable 3: who gets the number ---------- */
+(function(){
+  const who=["🐰","🦊","🐼"]; let owner=null, tried={};
+  function draw(){
+    $("trio").innerHTML="";
+    who.forEach((w,n)=>{
+      const d=document.createElement("div"); d.className="tb"+(owner===n?" win":"");
+      const st=owner===n?"✅ It's yours!":(tried[n]?"💔 Taken by "+who[owner]:"");
+      d.innerHTML='<div class="tbe">'+w+'</div><div class="tbs">'+st+'</div>';
+      const b=document.createElement("button");
+      if(owner===n){ b.className="small ghost"; b.textContent="❌ Close tab"; b.onclick=()=>{ owner=null; tried={}; draw(); $("trioNote").innerHTML="Tab closed, so <b>#4242 is free again</b>. That's why a Tiny Pager number is yours while the page is open (and you get it back by reopening it)."; }; }
+      else { b.className="small mint"; b.textContent="Claim #4242"; b.onclick=()=>{ if(owner===null){ owner=n; confetti(["🎟️","✨"],8); $("trioNote").innerHTML="First come, first served! "+w+" got it."; } else { tried[n]=true; $("trioNote").innerHTML="The matchmaker says no: "+who[owner]+" already holds this ID."; } draw(); }; }
+      d.appendChild(b); $("trio").appendChild(d);
+    });
+  }
+  $("trioReset").onclick=()=>{ owner=null; tried={}; draw(); $("trioNote").innerHTML="The matchmaker lets only <b>one</b> browser hold an ID at a time."; };
+  draw();
+})();
+
+/* ---------- explorable 4: online / offline ---------- */
+(function(){
+  const sw=$("onl");
+  sw.onchange=()=>{ $("onlt").textContent=sw.checked?"online":"offline"; };
+  $("onSend").onclick=()=>{
+    const r=$("onRes");
+    if(sw.checked){ r.textContent="Delivered! 🎉 Both browsers were online, so the note flew straight over."; confetti(["💌","✨","💖"],14); }
+    else r.textContent="💤 Nobody's home. There's no server to hold the note, so it can't be delivered. Ask your friend to open Tiny Pager!";
+  };
+})();
+
+/* ---------- explorable 5: quiz ---------- */
+(function(){
+  const Q=[
+    {q:"Where is your number stored?",a:["On a company server","In your browser (localStorage)","Inside the matchmaker"],c:1,f:"Yes! localStorage lives in your own browser."},
+    {q:"Can the matchmaker read your notes?",a:["Yes, it delivers them","No, it only introduces browsers","Only the emoji ones"],c:1,f:"Right. Notes go straight from browser to browser."},
+    {q:"Your friend's tab is closed. What happens to your note?",a:["It waits in a mailbox","It can't be delivered","It arrives tomorrow"],c:1,f:"Yep, there's no server to keep it, so both must be online."}
+  ];
+  let n=0, score=0;
+  function draw(){
+    const box=$("quiz"); box.innerHTML="";
+    if(n>=Q.length){
+      box.innerHTML='<div class="qq">'+(score===Q.length?"🏆 Perfect!":"✨ You got "+score+" of "+Q.length+"!")+'</div><div class="qf">'+(score===Q.length?"You totally get how Tiny Pager works.":"Try the cards above again, then retake it.")+'</div>';
+      const b=document.createElement("button"); b.className="small lilac"; b.textContent="🔁 Play again"; b.onclick=()=>{ n=0; score=0; draw(); }; box.appendChild(b);
+      if(score===Q.length) confetti(undefined,40); return;
+    }
+    const q=Q[n]; let done=false;
+    box.innerHTML='<div class="qp">Question '+(n+1)+' of '+Q.length+'</div><div class="qq"></div>'; box.querySelector(".qq").textContent=q.q;
+    const fb=document.createElement("div"); fb.className="qf";
+    q.a.forEach((t,k)=>{
+      const b=document.createElement("button"); b.className="qo"; b.textContent=t;
+      b.onclick=()=>{
+        if(done) return; done=true;
+        if(k===q.c){ b.classList.add("right"); fb.textContent="✅ "+q.f; score++; }
+        else { b.classList.add("wrong"); box.querySelectorAll(".qo")[q.c].classList.add("right"); fb.textContent="💔 Not quite. "+q.f; }
+        const nx=document.createElement("button"); nx.className="small mint"; nx.textContent=n===Q.length-1?"See score ▶":"Next ▶"; nx.onclick=()=>{ n++; draw(); }; box.appendChild(nx);
+      };
+      box.appendChild(b);
+    });
+    box.appendChild(fb);
+  }
+  draw();
+})();
+
+/* ---------- mascot talk + sparkle trail ---------- */
+const HELLOS=["hewwo! 💕","claim me! 🎀","beep beep 📟","you're cute ✨","send love 💌","boop me! 🐽","uwu 🌸"];
+let helloI=0;
+function say(t){ $("speech").textContent=t; }
+setInterval(()=>{ helloI=(helloI+1)%HELLOS.length; say(HELLOS[helloI]); },4500);
+$("face").addEventListener("click",()=>{
+  const f=$("face"); f.classList.remove("giggle"); void f.offsetWidth; f.classList.add("giggle");
+  say(["hehe! 🥰","boop! 💖","tee hee ✨","eek! 🙈"][Math.floor(Math.random()*4)]); confetti(["💖","✨"],10);
+});
+const _ring=ring; ring=function(){ say("ding dong! 💌"); _ring(); };
+if(matchMedia("(pointer:fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+  let last=0;
+  addEventListener("pointermove",e=>{
+    const now=performance.now(); if(now-last<70) return; last=now;
+    const s=document.createElement("span"); s.className="sp"; s.textContent=["✨","💖","⭐","🌸"][Math.floor(Math.random()*4)];
+    s.style.left=e.clientX+"px"; s.style.top=e.clientY+"px";
+    s.style.setProperty("--dx",(Math.random()*40-20)+"px"); s.style.setProperty("--dy",(10+Math.random()*30)+"px");
+    document.body.appendChild(s); setTimeout(()=>s.remove(),900);
+  });
+}
 
 /* ---------- boot ---------- */
-if(DEMO) $("demoBanner").classList.remove("hidden");
-const mine=getMine();
-if(mine.num && mine.secret) enterHome(mine.num); else show("claim");
+(function(){
+  const saved=lsGet(LS_NUM);
+  if(saved&&NUM_RE.test(saved)){ showHome(saved); connectLoop(saved); }
+  else show("claim");
+})();
 </script>
 </body>
 </html>
